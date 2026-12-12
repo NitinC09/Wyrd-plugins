@@ -8,18 +8,22 @@ Plugins for [Wyrd](https://github.com/NitinC09/Wyrd), one per folder.
 
 ## Install
 
-Ask for a plugin by this repository and its folder in `~/.config/wyrd/init.lua`,
-then set it up as its README says:
+Add a plugin from Wyrd, then set it up in `~/.config/wyrd/init.lua` as its README
+says:
+
+```text
+:plugins add NitinC09/wyrd-plugins:dashboard
+```
 
 ```lua
-wyrd.plugins.use("NitinC09/wyrd-plugins:dashboard")
 require("dashboard").setup({})
 ```
 
-Run `:plugins install` and restart Wyrd. Each plugin you take from here is pinned on
-its own in `plugins.lock`. `:plugins update` moves a plugin only when its folder
-changed, and `:plugins rollback name` undoes one plugin's update without touching
-the others.
+The plugin and its commit are recorded in `~/.config/wyrd/package.toml`; with that
+file in your config, Wyrd installs the same version on a new machine when it first
+starts. Each plugin taken from here is pinned on its own: `:plugins update` moves a
+plugin only when its folder changed, and `:plugins rollback name` undoes one
+plugin's update without touching the others.
 
 To change a plugin, copy its folder to `~/.config/wyrd/plugins/` and edit it there.
 Your own copy is used before the installed one.
