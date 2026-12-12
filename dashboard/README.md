@@ -16,14 +16,17 @@ terminal has room for.
 
 ## Install
 
-Needs a Wyrd built from `main` until 0.3 is released. In `~/.config/wyrd/init.lua`:
+Needs a Wyrd built from `main` until 0.3 is released. In Wyrd:
 
-```lua
-wyrd.plugins.use("NitinC09/wyrd-plugins:dashboard")
-require("dashboard").setup({})
+```text
+:plugins add NitinC09/wyrd-plugins:dashboard
 ```
 
-Then run `:plugins install` and restart Wyrd.
+Then in `~/.config/wyrd/init.lua`, and restart Wyrd:
+
+```lua
+require("dashboard").setup({})
+```
 
 ## Keys
 
