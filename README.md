@@ -16,8 +16,10 @@ wyrd.plugins.use("NitinC09/wyrd-plugins:dashboard")
 require("dashboard").setup({})
 ```
 
-Run `:plugins install` and restart Wyrd. Plugins from here share one checkout and
-one pinned commit in `plugins.lock`, so `:plugins update` moves them together.
+Run `:plugins install` and restart Wyrd. Each plugin you take from here is pinned on
+its own in `plugins.lock`. `:plugins update` moves a plugin only when its folder
+changed, and `:plugins rollback name` undoes one plugin's update without touching
+the others.
 
 To change a plugin, copy its folder to `~/.config/wyrd/plugins/` and edit it there.
 Your own copy is used before the installed one.
