@@ -57,6 +57,8 @@ local function centered(node)
   return ui.row({ ui.spacer(), node, ui.spacer() })
 end
 
+-- What the dashboard shows that needs no git: recent files and the projects
+-- they belong to, with git's details still to come.
 local function gather()
   local files = recent.files()
   local projects, seen = {}, {}
@@ -64,25 +66,50 @@ local function gather()
     local root = git.root(file.path)
     if root and not seen[root] and #projects < ROWS then
       seen[root] = true
-      local info = git.status(root)
-      info.root, info.time, info.file = root, file.time, file.path
-      info.name = root:match("[^/\\]+$") or root
-      projects[#projects + 1] = info
+      projects[#projects + 1] = {
+        root = root,
+        time = file.time,
+        file = file.path,
+        name = root:match("[^/\\]+$") or root,
+        branch = "…",
+        dirty = 0,
+        ahead = 0,
+      }
     end
   end
   local here = os.getenv("PWD") and git.root(os.getenv("PWD") .. "/.")
-  local repo = here or (projects[1] and projects[1].root)
-  local counts, total = {}, 0
-  if repo then
-    counts, total = git.activity(repo, WEEKS * 7)
-  end
   return {
     files = files,
     projects = projects,
-    repo = repo,
-    counts = counts,
-    total = total,
+    repo = here or (projects[1] and projects[1].root),
+    counts = {},
+    total = 0,
   }
+end
+
+local render
+
+-- Fills in what git says about `data`, redrawing as each answer comes, while
+-- the dashboard shows the same data.
+local function ask_git(data)
+  local function still_shown()
+    return state and state.data == data
+  end
+  for _, project in ipairs(data.projects) do
+    local info = git.status(project.root)
+    if not still_shown() then
+      return
+    end
+    project.branch, project.dirty, project.ahead = info.branch, info.dirty, info.ahead
+    render()
+  end
+  if data.repo then
+    local counts, total = git.activity(data.repo, WEEKS * 7)
+    if still_shown() then
+      data.counts, data.total = counts, total
+      render()
+    end
+  end
 end
 
 local function greeting()
@@ -303,7 +330,7 @@ local function open_selected()
   end
 end
 
-local function render()
+function render()
   if state then
     ui.update(state.window, view(), state.options)
   end
@@ -354,6 +381,12 @@ function M.open()
     keys = keys(),
   }
   state.window = ui.open(view(), state.options)
+  -- In the background where Wyrd can; otherwise git runs now, before the first key.
+  if git.background then
+    wyrd.async(ask_git, state.data)
+  else
+    ask_git(state.data)
+  end
 end
 
 function M.close()
@@ -390,6 +423,13 @@ function M.setup(opts)
     end
   end)
   wyrd.commands.add("dashboard", M.toggle)
+  -- Fit and colour it again when the screen or theme changes; Wyrd 0.3 has
+  -- neither event, so there it waits for the next key.
+  for _, event in ipairs({ "resize", "theme" }) do
+    pcall(wyrd.events.on, event, function()
+      render()
+    end)
+  end
   -- Only for Wyrd started on its own, not on a file.
   if wyrd.buffer.path() == nil and wyrd.buffer.text() == "" then
     M.open()
