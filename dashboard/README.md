@@ -16,7 +16,7 @@ terminal has room for.
 
 ## Install
 
-Needs a Wyrd built from `main` until 0.3 is released. In Wyrd:
+Needs Wyrd 0.3 or later. In Wyrd:
 
 ```text
 :plugins add NitinC09/wyrd-plugins:dashboard
@@ -63,5 +63,7 @@ require("dashboard").setup({
 ## Notes
 
 Recent files are kept in Wyrd's data folder, in `dashboard-recent.txt`. Project
-details come from `git`, run once for each project when the dashboard opens; without
-git, the tiles stay empty.
+details come from `git`. With Wyrd 0.4 and later it runs in the background: the
+dashboard opens at once and fills in as git answers, and it fits itself again when
+the terminal is resized or the theme changes. On 0.3, git runs before the dashboard
+shows. Without git, the project tiles stay empty.
