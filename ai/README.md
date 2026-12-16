@@ -5,6 +5,18 @@ Ask AI models from inside Wyrd. Local servers (Ollama, LM Studio, vLLM) and host
 
 Needs `curl` on the path. Wyrd's plugin API 1.
 
+## Install
+
+In Wyrd:
+
+```text
+:plugins add NitinC09/wyrd-plugins:ai
+```
+
+This installs it at the commit it is now and records that in `~/.config/wyrd/package.toml`.
+Newer Wyrd versions also add `require("ai").setup({})` to your `init.lua` themselves
+when that works; otherwise add it yourself as described under Setup.
+
 ## Setup
 
 ```lua
@@ -56,3 +68,21 @@ Keys, changeable with `setup({ keys = { ... } })` or off with `keys = false`:
 
 The conversation is kept in memory for the session only. Text of the file or selection is
 sent to the provider you chose; pick a local one for code that must not leave the machine.
+
+## Remove
+
+```text
+:plugins remove ai
+```
+
+Then take `require("ai")` out of your `init.lua`. Newer Wyrd versions comment it out
+for you, and turn it back on if you add the plugin again. Restart Wyrd.
+
+## Credits
+
+By NitinC09, written with AI assistance. Talks to servers that speak the OpenAI chat API, which Ollama, LM Studio and vLLM all
+offer, and to Anthropic's messages API, through `curl`. Nothing was copied from another
+plugin; the window is built with Wyrd's own UI nodes, an idea Wyrd took from
+[mochi.nvim](https://github.com/kawre/mochi.nvim).
+
+Licensed under MPL-2.0, like the rest of this repository.

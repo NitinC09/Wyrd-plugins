@@ -38,6 +38,10 @@ modules under `lua/`, and a README. See
 `sh check.sh` checks every folder the way pull requests are checked; it needs
 `luajit`.
 
+## Credits
+
+Each plugin's README says who wrote it and what inspired it.
+
 ## License
 
 MPL-2.0
