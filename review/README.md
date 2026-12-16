@@ -6,6 +6,18 @@ edits files in place (Claude Code, aider, a local agent script).
 
 Needs `git` on the path. Wyrd's plugin API 1.
 
+## Install
+
+In Wyrd:
+
+```text
+:plugins add NitinC09/wyrd-plugins:review
+```
+
+This installs it at the commit it is now and records that in `~/.config/wyrd/package.toml`.
+Newer Wyrd versions also add `require("review").setup({})` to your `init.lua` themselves
+when that works; otherwise add it yourself as described under Setup.
+
 ## Setup
 
 ```lua
@@ -45,3 +57,20 @@ accepted so far. Run `:review` again at any time to carry on.
   shown"). Binary files and pure renames or mode changes have no hunks and are skipped.
 - A reject that no longer fits, because the file was edited since, is refused by git and
   nothing changes.
+
+## Remove
+
+```text
+:plugins remove review
+```
+
+Then take `require("review")` out of your `init.lua`. Newer Wyrd versions comment it out
+for you, and turn it back on if you add the plugin again. Restart Wyrd.
+
+## Credits
+
+By NitinC09, written with AI assistance. The idea of a screen for reviewing what an AI agent changed comes from the showcase of
+[mochi.nvim](https://github.com/kawre/mochi.nvim). The review itself is built on `git diff` and
+`git apply`; no code was copied from another plugin.
+
+Licensed under MPL-2.0, like the rest of this repository.
