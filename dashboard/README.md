@@ -76,11 +76,3 @@ shows. Without git, the project tiles stay empty.
 
 Then take `require("dashboard")` out of your `init.lua`. Newer Wyrd versions comment it out
 for you, and turn it back on if you add the plugin again. Restart Wyrd.
-
-## Credits
-
-By NitinC09, written with AI assistance. A start screen after the welcome dashboard in the showcase of
-[mochi.nvim](https://github.com/kawre/mochi.nvim). The design is theirs; the code is written
-for Wyrd from scratch.
-
-Licensed under MPL-2.0, like the rest of this repository.

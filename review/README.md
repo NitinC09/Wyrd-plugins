@@ -1,7 +1,8 @@
 # review
 
 Go through the changes an AI agent made, one hunk at a time, and keep or throw away each
-one. It works on the unstaged changes of the git repository, so it suits any tool that
+one, after the agent review screen in [mochi.nvim](https://github.com/kawre/mochi.nvim)'s
+showcase. It works on the unstaged changes of the git repository, so it suits any tool that
 edits files in place (Claude Code, aider, a local agent script).
 
 Needs `git` on the path. Wyrd's plugin API 1.
@@ -66,11 +67,3 @@ accepted so far. Run `:review` again at any time to carry on.
 
 Then take `require("review")` out of your `init.lua`. Newer Wyrd versions comment it out
 for you, and turn it back on if you add the plugin again. Restart Wyrd.
-
-## Credits
-
-By NitinC09, written with AI assistance. The idea of a screen for reviewing what an AI agent changed comes from the showcase of
-[mochi.nvim](https://github.com/kawre/mochi.nvim). The review itself is built on `git diff` and
-`git apply`; no code was copied from another plugin.
-
-Licensed under MPL-2.0, like the rest of this repository.
