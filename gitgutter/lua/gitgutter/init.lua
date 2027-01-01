@@ -6,6 +6,8 @@ local M = {}
 
 local enabled = true
 local pending
+-- The marks last set, by file, for jumping between them.
+local shown = {}
 
 local function dirname(path)
   return path:match("^(.*)[/\\][^/\\]+$") or "."
@@ -22,6 +24,7 @@ local function refresh(path, text)
     local old = wyrd.run({ "git", "show", "HEAD:./" .. basename(path) }, { cwd = dir })
     if old.code ~= 0 then
       -- Not in a repository, not committed yet, or no commit: nothing to compare.
+      shown[path] = nil
       wyrd.gutter.set(path, nil)
       return
     end
@@ -41,7 +44,9 @@ local function refresh(path, text)
     if diff.code == nil or diff.code > 1 then
       return
     end
-    wyrd.gutter.set(path, hunks.signs("\n" .. diff.stdout))
+    local signs = hunks.signs("\n" .. diff.stdout)
+    shown[path] = signs
+    wyrd.gutter.set(path, signs)
   end)
 end
 
@@ -64,12 +69,42 @@ local function update()
   end)
 end
 
+-- The line the cursor is on, from 1.
+local function cursor_line()
+  local selection = wyrd.buffer.selections()[1]
+  local before = wyrd.buffer.text():sub(1, selection.from)
+  return select(2, before:gsub("\n", "")) + 1
+end
+
+-- Goes to the next or previous change, or the last or first one.
+local function jump(where)
+  local path = wyrd.buffer.path()
+  local starts = hunks.starts(shown[path or ""] or {})
+  if #starts == 0 then
+    return wyrd.notify("no changes")
+  end
+  local line
+  if where == "first" then
+    line = starts[1]
+  elseif where == "last" then
+    line = starts[#starts]
+  else
+    line = hunks.step(starts, cursor_line(), where == "next")
+  end
+  if line then
+    wyrd.cmd("goto " .. line)
+  else
+    wyrd.notify("no more changes")
+  end
+end
+
 function M.toggle()
   enabled = not enabled
   local path = wyrd.buffer.path()
   if enabled then
     update()
   elseif path then
+    shown[path] = nil
     wyrd.gutter.set(path, nil)
   end
   wyrd.notify("git gutter " .. (enabled and "on" or "off"))
@@ -90,6 +125,16 @@ function M.setup(options)
     end
   end)
   wyrd.commands.add("gitgutter", M.toggle)
+  if options.keys ~= false then
+    local keys = { next = "]g", prev = "[g", first = "[G", last = "]G" }
+    for name, key in pairs(options.keys or {}) do
+      keys[name] = key
+    end
+    wyrd.keymap.set("normal", keys.next, function() jump("next") end, "next change")
+    wyrd.keymap.set("normal", keys.prev, function() jump("prev") end, "previous change")
+    wyrd.keymap.set("normal", keys.first, function() jump("first") end, "first change")
+    wyrd.keymap.set("normal", keys.last, function() jump("last") end, "last change")
+  end
   -- The file given on the command line is opened after the config has run.
   wyrd.defer(300, update)
 end

@@ -28,6 +28,15 @@ Then in `~/.config/wyrd/init.lua`, unless Wyrd added it for you:
 require("gitgutter").setup({})   -- adds :gitgutter, which turns it on or off
 ```
 
+## Keys
+
+| Key | Action |
+|---|---|
+| `]g` `[g` | Next, previous change |
+| `]G` `[G` | Last, first change |
+
+`setup({ keys = { next = "]g" } })` changes one, `keys = false` leaves them all off.
+
 ## Use
 
 The marks are worked out when a file is opened or saved and when insert mode is left, so

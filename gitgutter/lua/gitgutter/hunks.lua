@@ -38,4 +38,37 @@ function M.signs(diff)
   return signs
 end
 
+-- The first line of each run of marked lines, in order.
+function M.starts(signs)
+  local lines = {}
+  for _, sign in ipairs(signs) do
+    lines[#lines + 1] = sign.line
+  end
+  table.sort(lines)
+  local starts = {}
+  for i, line in ipairs(lines) do
+    if i == 1 or line > lines[i - 1] + 1 then
+      starts[#starts + 1] = line
+    end
+  end
+  return starts
+end
+
+-- The change after `line`, or before it when `forward` is false; nil if none.
+function M.step(starts, line, forward)
+  if forward then
+    for _, start in ipairs(starts) do
+      if start > line then
+        return start
+      end
+    end
+  else
+    for i = #starts, 1, -1 do
+      if starts[i] < line then
+        return starts[i]
+      end
+    end
+  end
+end
+
 return M
