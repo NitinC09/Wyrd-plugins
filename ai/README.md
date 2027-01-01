@@ -69,6 +69,41 @@ Keys, changeable with `setup({ keys = { ... } })` or off with `keys = false`:
 The conversation is kept in memory for the session only. Text of the file or selection is
 sent to the provider you chose; pick a local one for code that must not leave the machine.
 
+## Inline completion
+
+A suggestion appears dimmed after the cursor in insert mode once typing pauses. `Tab`
+types it in, `Alt-]` asks for the next one (and `Alt-[` goes back), any other key drops
+it. Needs Wyrd 0.5.2 or later (it uses `wyrd.ghost`).
+
+It is off. Text is only sent from a file once you turn completion on for it:
+
+| Command | Action |
+|---|---|
+| `:ai-complete [on\|off]` | Turn completion on or off for the file being edited |
+
+or for every file with `setup({ completion = { enable = true } })`. Files whose path
+matches the built-in deny list (`.env`, keys and certificates, `.ssh`, and names holding
+`secret`, `credential`, `password` or `token`) are never sent, and neither are files that
+match your own Lua patterns in `completion.deny`. Up to 6 000 characters before the cursor
+and 2 000 after go to the provider you chose, so pick a local one for code that must stay
+on the machine.
+
+```lua
+require("ai").setup({
+  completion = {
+    enable = false,         -- true: every file, except the deny list
+    delay = 400,            -- milliseconds of quiet before asking
+    lines = 12,             -- the most lines of a suggestion
+    deny = { "%.private/" },
+    keys = { next = "<A-]>", prev = "<A-[>" },  -- or keys = false
+  },
+})
+```
+
+A suggestion is asked for only when the cursor is at the end of a line, with nothing but
+blanks after it, and the request is dropped the moment the text changes again. Only the
+first line is drawn (with a mark when there are more), and `Tab` types all of it.
+
 ## Remove
 
 ```text

@@ -314,6 +314,11 @@ function M.setup(options)
   wyrd.commands.add("ai-model", model_command)
   wyrd.commands.add("ai-models", models_command)
   wyrd.commands.add("ai-show", M.open)
+  if wyrd.ghost then
+    local completion = options.completion or {}
+    if completion.keys == nil then completion.keys = options.keys end
+    require("ai.complete").setup(completion, { provider = provider, key = key_of })
+  end
 
   if options.keys == false then return end
   local keys = {

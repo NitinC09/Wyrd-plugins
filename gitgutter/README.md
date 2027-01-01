@@ -11,7 +11,7 @@ the diff gutter in Helix and gitsigns in Neovim do.
 
 The colours are the theme's `diff.plus`, `diff.delta` and `diff.minus`.
 
-Needs `git` on the path, and Wyrd 0.5.3 or later (it uses `wyrd.gutter`). Wyrd's plugin
+Needs `git` on the path, and Wyrd 0.5.2 or later (it uses `wyrd.gutter`). Wyrd's plugin
 API 1.
 
 ## Install
