@@ -144,6 +144,10 @@ end
 
 function M.setup(options)
   options = options or {}
+  if not wyrd.fs then
+    wyrd.notify("explorer needs a newer Wyrd (wyrd.fs is missing)")
+    return
+  end
   M.width = options.width or 36
   M.hidden = options.hidden or false
   wyrd.commands.add("explorer", function() M.open() end)
