@@ -4,7 +4,7 @@ A file explorer for [Wyrd](https://github.com/NitinC09/Wyrd): a tree of folders 
 window at the right edge, for browsing a project and opening files from it, as
 `Space e` does in Helix.
 
-Needs a Wyrd that has `wyrd.fs` (the release after 0.5.2). Wyrd's plugin API 1.
+Needs Wyrd 0.5.3 or later (it uses `wyrd.fs`). Wyrd's plugin API 1.
 
 ## Install
 
