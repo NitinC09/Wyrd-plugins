@@ -7,6 +7,7 @@ Plugins for [Wyrd](https://github.com/NitinC09/Wyrd), one per folder.
 | [ai](ai) | Ask local (Ollama, LM Studio, vLLM) or hosted models, with keys from the environment or a command |
 | [dashboard](dashboard) | A start screen with recent files, projects and activity |
 | [explorer](explorer) | A tree of folders at the side, for opening files |
+| [gitgutter](gitgutter) | Marks in the gutter for lines added, changed or removed since the last commit |
 | [review](review) | Go through an agent's changes hunk by hunk: stage, reject, undo |
 
 ## Install
