@@ -32,7 +32,7 @@ local function cancel()
 end
 
 local function enabled(path)
-  if not path or not context.allowed(path, options.deny) then return false end
+  if not (host.permit(path)) then return false end
   return options.enable == true or on[path] == true
 end
 
@@ -120,9 +120,8 @@ end
 function M.toggle(arg)
   local path = wyrd.buffer.path()
   if not path then return wyrd.notify("ai: completion needs a file") end
-  if not context.allowed(path, options.deny) then
-    return wyrd.notify("ai: this file name is on the list of files never sent")
-  end
+  local ok, why = host.permit(path)
+  if not ok then return wyrd.notify("ai: " .. why) end
   local want = arg == "on" or (arg ~= "off" and not on[path])
   on[path] = want or nil
   if not want then
