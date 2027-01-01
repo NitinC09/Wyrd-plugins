@@ -13,8 +13,12 @@ local function current()
   return state.rows[state.selected]
 end
 
+-- A word for the shell that cannot be read as anything but text.
 local function quote(text)
-  return '"' .. text:gsub('"', "") .. '"'
+  if windows then
+    return '"' .. text:gsub('[%%"]', "") .. '"'
+  end
+  return "'" .. text:gsub("'", "'\\''") .. "'"
 end
 
 -- Which of `names` in `dir` git ignores. Outside a repository none are.
