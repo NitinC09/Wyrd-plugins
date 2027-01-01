@@ -35,11 +35,20 @@ the file being edited. Either key, or `:explorer`, closes it again.
 | `=` | Make the folder the root |
 | `-` `Backspace` | Make the parent folder the root |
 | `.` | Show or hide dotfiles |
-| `r` | Read the folders again |
+| `i` | Show or hide what `.gitignore` ignores |
+| `a` | New file; end the name with `/` for a folder. Missing folders in the name are made |
+| `r` | Rename the file or folder |
+| `d` | Delete it, after `y` |
+| `R` | Read the folders again |
 | `q` `Esc` | Close |
 
-Opening a file closes the tree. It only browses: making, moving and deleting files
-is left to the shell (`:term`).
+Opening a file closes the tree. The tree opens with the file being edited selected when
+it is under the root. Names for `a` and `r` are typed at the bottom of the window; `Enter`
+accepts, `Esc` cancels.
+
+Only files and empty folders can be deleted, so nothing with things in it goes by a slip.
+An open buffer of a renamed or deleted file is not closed. Ignored entries are found with
+`git check-ignore`, which blocks Wyrd for a moment when a large folder is first opened.
 
 ## Options
 

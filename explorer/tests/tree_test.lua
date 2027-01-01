@@ -41,3 +41,18 @@ assert(#tree.rows(t) == 3)
 local missing = tree.new("/nope", list)
 assert(#tree.rows(missing) == 0 and tree.error(missing):find("no such folder"))
 print("ok")
+
+-- Ignored entries are left out unless asked for, and the file being edited is found.
+local ignoring = tree.new("/p", list, false, function(_, names)
+  local set = {}
+  for _, name in ipairs(names) do set[name] = name == "a.txt" or nil end
+  return set
+end)
+assert(#tree.rows(ignoring) == 1 and tree.rows(ignoring)[1].name == "src")
+ignoring.ignored = true
+assert(#tree.rows(ignoring) == 2)
+local reveal = tree.new("/p", list)
+local at = tree.reveal(reveal, "/p/src/lib/x.rs")
+assert(at == 3 and tree.rows(reveal)[at].name == "x.rs", tostring(at))
+assert(tree.reveal(reveal, "/elsewhere/x.rs") == nil)
+print("ok")
