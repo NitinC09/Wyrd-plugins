@@ -72,7 +72,7 @@ sent to the provider you chose; pick a local one for code that must not leave th
 ## Inline completion
 
 A suggestion appears dimmed after the cursor in insert mode once typing pauses. `Tab`
-types it in, `Alt-]` asks for the next one (and `Alt-[` goes back), any other key drops
+types it in, `Alt-]` asks for the next one (and `Alt-\` goes back; terminals cannot send `Alt-[`), any other key drops
 it. Needs Wyrd 0.5.2 or later (it uses `wyrd.ghost`).
 
 It is off. Text is only sent from a file once you turn completion on for it:
@@ -95,7 +95,7 @@ require("ai").setup({
     delay = 400,            -- milliseconds of quiet before asking
     lines = 12,             -- the most lines of a suggestion
     deny = { "%.private/" },
-    keys = { next = "<A-]>", prev = "<A-[>" },  -- or keys = false
+    keys = { next = "<A-]>", prev = "<A-\\>" },  -- or keys = false
   },
 })
 ```

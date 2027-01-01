@@ -48,12 +48,14 @@ local function ask(avoid)
   if not p then return end
   local before, after = context.split(
     wyrd.buffer.text(),
-    selections[1].from,
+    selections[1].cursor,
     options.before or 6000,
     options.after or 2000
   )
   if before:match("^%s*$") or not context.at_line_end(after) then return end
   local mine = serial
+  -- Where the request was made; a reply for anywhere else is not shown.
+  local where = { path = path, cursor = selections[1].cursor }
   local language = wyrd.buffer.language()
   local content = "File: " .. path:match("([^/\\]+)$") .. (language and (" (" .. language .. ")") or "")
     .. "\n\n" .. before .. "<CURSOR>" .. after
@@ -78,6 +80,8 @@ local function ask(avoid)
     job = wyrd.run({ "curl", "--config", "-" }, { stdin = config }, function(result)
       job = nil
       if mine ~= serial or result.code ~= 0 then return end
+      local now = wyrd.buffer.selections()[1]
+      if wyrd.buffer.path() ~= where.path or not now or now.cursor ~= where.cursor then return end
       local reply = providers.parse(p, result.stdout)
       local text = reply and context.clean(reply, options.lines or 12) or ""
       if text == "" then return end
@@ -140,7 +144,7 @@ function M.setup(user, provider_api)
   end)
   wyrd.commands.add("ai-complete", M.toggle)
   if options.keys ~= false then
-    local keys = { next = "<A-]>", prev = "<A-[>" }
+    local keys = { next = "<A-]>", prev = "<A-\\>" }
     for name, key in pairs(options.keys or {}) do keys[name] = key end
     wyrd.keymap.set("insert", keys.next, function() step(1) end, "ai: next suggestion")
     wyrd.keymap.set("insert", keys.prev, function() step(-1) end, "ai: previous suggestion")
