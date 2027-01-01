@@ -2,6 +2,7 @@
 -- Anthropic API. Answers show in a window you can scroll, insert from, or use to
 -- replace the selection. See README.md.
 local providers = require("ai.providers")
+local context = require("ai.context")
 
 local M = {}
 
@@ -20,6 +21,19 @@ local SYSTEM = "You are a coding assistant inside the Wyrd text editor. Be conci
   .. "Put code in fenced blocks, and give only the code a user would paste when they ask for a change."
 
 local MAX_CONTEXT = 60000
+
+--- Whether the file may be sent to a provider: not a file whose name suggests secrets,
+--- and not in a project whose own config is not trusted.
+local function permit(path)
+  if not path then return false, "this buffer has no file" end
+  if not context.allowed(path, state.deny) then
+    return false, "this file name is on the list of files never sent"
+  end
+  if wyrd.workspace_trusted and not wyrd.workspace_trusted() then
+    return false, "this project is not trusted yet; :trust it first"
+  end
+  return true
+end
 
 local function provider()
   return state.providers[state.current]
@@ -301,11 +315,22 @@ function M.setup(options)
     state.providers[name] = base
   end
   state.current = options.default or state.current
+  state.deny = {}
+  for _, list in ipairs({ options.deny or {}, (options.completion or {}).deny or {} }) do
+    for _, pattern in ipairs(list) do state.deny[#state.deny + 1] = pattern end
+  end
 
   wyrd.commands.add("ai", function(args)
-    M.ask(args, selection_text() and ("Selected text:\n```\n" .. selection_text() .. "\n```") or nil)
+    local selected = selection_text()
+    if selected then
+      local ok, why = permit(wyrd.buffer.path())
+      if not ok then return wyrd.notify("ai: " .. why) end
+    end
+    M.ask(args, selected and ("Selected text:\n```\n" .. selected .. "\n```") or nil)
   end)
   wyrd.commands.add("ai-file", function(args)
+    local ok, why = permit(wyrd.buffer.path())
+    if not ok then return wyrd.notify("ai: " .. why) end
     local text = wyrd.buffer.text()
     if #text > MAX_CONTEXT then text = text:sub(1, MAX_CONTEXT) .. "\n…(cut)" end
     M.ask(args, "The whole file:\n```\n" .. text .. "\n```")
@@ -314,6 +339,13 @@ function M.setup(options)
   wyrd.commands.add("ai-model", model_command)
   wyrd.commands.add("ai-models", models_command)
   wyrd.commands.add("ai-show", M.open)
+  if wyrd.ghost then
+    local completion = options.completion or {}
+    if completion.keys == nil then completion.keys = options.keys end
+    local api = { provider = provider, key = key_of, permit = permit }
+    require("ai.complete").setup(completion, api)
+    require("ai.instruct").setup(completion, api)
+  end
 
   if options.keys == false then return end
   local keys = {
@@ -321,12 +353,16 @@ function M.setup(options)
     new = "<space>in",
     explain = "<space>ie",
     fix = "<space>ix",
+    edit = "<space>ii",
   }
   for name, key in pairs(options.keys or {}) do keys[name] = key end
   wyrd.keymap.group("<space>i", "ai")
   wyrd.keymap.set("normal", keys.open, M.open, "ai: show the last answer")
   wyrd.keymap.set("normal", keys.new, M.new_chat, "ai: new conversation")
   wyrd.keymap.set("normal", keys.explain, with_selection("Explain this."), "ai: explain the selection")
+  if wyrd.prompt then
+    wyrd.keymap.set("normal", keys.edit, function() require("ai.instruct").start() end, "ai: edit the selection")
+  end
   wyrd.keymap.set(
     "normal",
     keys.fix,
